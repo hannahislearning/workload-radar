@@ -106,14 +106,22 @@ export function isOnLeave(state, userId, iso) {
 
 // Meetings belonging to a person on a date ('everyone' meetings count for all).
 export function meetingHoursOn(state, userId, iso) {
-  return state.meetings
-    .filter((m) => (m.owner === userId || m.owner === 'everyone') && m.date === iso)
-    .reduce((sum, m) => sum + m.hours, 0)
+  return meetingsFor(state,userId,iso).reduce((sum,meeting)=>{
+    const hours=Number(meeting.hours)
+    return sum+(Number.isFinite(hours)?Math.max(0,hours):0)
+  },0)
 }
 
 // remaining hours a task still needs, given logged progress
 export function taskRemaining(task) {
-  return Math.max(0, task.hours * (1 - (task.progress || 0) / 100))
+  const hours = Number(task.hours)
+  if (!Number.isFinite(hours) || hours <= 0 || task.status === 'done') return 0
+  return hours * (1 - progressPercent(task) / 100)
+}
+
+export function progressPercent(task) {
+  const value = Number(task.progress ?? 0)
+  return task.status === 'done' ? 100 : Number.isFinite(value) ? Math.min(100,Math.max(0,value)) : 0
 }
 
 // Which day's box does a task load? Tasks load on their deadline day for the
@@ -126,9 +134,15 @@ export function taskDay(task) {
 // Should this task count in the current view mode?
 // 'planned' -> only source 'plan'; 'all' -> plan + chat/email.
 export function taskInMode(task, mode) {
-  if (mode === 'planned') return task.source === 'plan'
+  if (mode === 'planned') return task.source === 'plan' || task.source === 'manual' && task.managerCreated === true
   return true
 }
+
+export const hiddenTask = task => ['whatsapp','email'].includes(task.source)
+export const tasksFor = (state,userId,mode='all') => state.tasks.filter(task=>
+  task.owner===userId && ['approved','done'].includes(task.status) && taskInMode(task,mode))
+export const meetingsFor = (state,userId,date) => state.meetings.filter(meeting=>
+  (meeting.owner===userId || meeting.owner==='everyone') && meeting.date===date)
 
 // Explicitly scheduled work stays pinned. If no eligible workday exists, the
 // deadline retains the hours so overdue and leave conflicts stay visible.
@@ -149,21 +163,21 @@ export function allocatedHours(state, task, date) {
 }
 
 export function hoursFor(state, userId, iso, mode) {
-  return round1(state.tasks.filter(t => t.owner === userId && t.status === 'approved' && taskInMode(t, mode))
-    .reduce((sum, task) => sum + allocatedHours(state, task, iso), 0))
+  return tasksFor(state,userId,mode).reduce((sum,task)=>sum+allocatedHours(state,task,iso),0)
 }
 
 export function dailyLimitFor(state, userId) {
-  return state.users.find(user => user.id === userId)?.dailyLimit ?? DAILY_LIMIT
+  const limit = Number(state.users.find(user=>user.id===userId)?.dailyLimit)
+  return Number.isFinite(limit)&&limit>0?limit:DAILY_LIMIT
 }
 
 // Status from total hours (work + meetings). Colour thresholds from the brief.
 export function statusFor(totalHours, onLeave, limit = DAILY_LIMIT) {
   if (onLeave && totalHours === 0) return { key: 'leave', label: 'Leave', cls: 'status-leave' }
-  if (onLeave || totalHours > limit) return { key: 'over', label: 'Over', cls: 'status-over' }
-  if (totalHours === limit) return { key: 'full', label: 'Full', cls: 'status-full' }
-  if (totalHours === 0) return { key: 'free', label: 'Free', cls: 'status-free' }
-  if (totalHours > 4) return { key: 'busy', label: 'Busy', cls: 'status-busy' }
+  if (onLeave || totalHours > limit+1e-8) return { key: 'over', label: 'Overloaded', cls: 'status-over' }
+  if (Math.abs(totalHours-limit)<1e-8) return { key: 'full', label: 'At limit', cls: 'status-full' }
+  if (totalHours === 0) return { key: 'free', label: 'Light', cls: 'status-free' }
+  if (totalHours > limit/2) return { key: 'busy', label: 'Medium', cls: 'status-busy' }
   return { key: 'light', label: 'Light', cls: 'status-light' }
 }
 
@@ -175,9 +189,15 @@ export function availableHours(state, userId, iso) {
 export function cell(state, userId, iso, mode) {
   const onLeave = isOnLeave(state, userId, iso)
   const work = hoursFor(state, userId, iso, mode)
-  const meetings = onLeave ? 0 : meetingHoursOn(state, userId, iso)
-  const total = round1(work + meetings)
-  return { work, meetings, total, onLeave, available: availableHours(state, userId, iso), limit: dailyLimitFor(state, userId), ...statusFor(total, onLeave, dailyLimitFor(state, userId)) }
+  const meetings = meetingHoursOn(state,userId,iso)
+  const committed = work+meetings
+  const limit = dailyLimitFor(state,userId)
+  const status = statusFor(committed,onLeave,limit)
+  const rounded = Math.round(committed/limit*100)
+  const percent = status.key==='full'?100:status.key==='busy'?Math.max(51,Math.min(99,rounded)):
+    status.key==='over'&&!onLeave?Math.max(101,rounded):rounded
+  return { work:round1(work), meetings, total:round1(committed), committed, percent,
+    onLeave, available:availableHours(state,userId,iso), limit, ...status }
 }
 
 export function round1(n) {
@@ -187,21 +207,20 @@ export function round1(n) {
 // ---------- deadline risk ----------
 const workingDay = (iso) => ![0, 6].includes(new Date(iso + 'T12:00:00').getDay())
 
-export function deadlineRisk(state, task, today = todayISO()) {
+export function deadlineRisk(state, task, today = todayISO(), mode='all') {
   if (task.status !== 'approved' || !/^\d{4}-\d{2}-\d{2}$/.test(task.deadline)) return null
-  const remaining = round1(taskRemaining(task))
+  const remaining = taskRemaining(task)
   if (remaining <= 0) return null
-  if (task.deadline < today) return { remaining, free: 0, overdue: true, atRisk: true }
+  if (task.deadline < today) return { remaining:round1(remaining), free: 0, overdue: true, atRisk: true }
 
   let free = 0
   for (let date = today; date <= task.deadline; date = addDays(date, 1)) {
     if (!workingDay(date)) continue
-    const reserved = hoursFor(state, task.owner, date, 'all')
+    const reserved = hoursFor(state, task.owner, date, mode)
     const ownAllocation = allocatedHours(state, task, date)
     free += Math.max(0, availableHours(state, task.owner, date) - (reserved - ownAllocation))
   }
-  free = round1(free)
-  return { remaining, free, overdue: false, atRisk: remaining > free }
+  return { remaining:round1(remaining), free:round1(free), overdue:false, atRisk:remaining>free+1e-8 }
 }
 
 export function isAtRisk(state, task) {
@@ -215,16 +234,16 @@ const skillsByMember = {
   june: ['planning', 'reporting', 'client'],
 }
 
-function taskSkill(task) {
-  if (task.skill) return task.skill
-  const name = task.name.toLowerCase()
-  if (/vendor|tender|invoice/.test(name)) return 'vendor'
+export function taskSkill(task) {
+  if (task.requiredSkill || task.skill) return task.requiredSkill || task.skill
+  const name = (task.name??'').toLowerCase()
+  if (/supplier|vendor|tender|invoice/.test(name)) return 'vendor'
   if (/database|migration/.test(name)) return 'database'
   if (/website|web|frontend/.test(name)) return 'web'
   if (/sprint|planning/.test(name)) return 'planning'
   if (/report|deck/.test(name)) return 'reporting'
   if (/contract|audit|compliance/.test(name)) return 'compliance'
-  return null
+  return 'operations'
 }
 
 export function transferPreview(state, task, recipient, date) {
@@ -240,6 +259,7 @@ export function transferCandidates(state, task, date = taskDay(task)) {
   return state.users.filter((user) => user.role === 'member' && user.id !== task.owner &&
     (!state.transferRecipientIds || state.transferRecipientIds.includes(user.id))).map((user) => {
     const available = availableHours(state, user.id, date)
+    const load = cell(state,user.id,date,'all').committed
     const free = round1(Math.max(0, available - hoursFor(state, user.id, date, 'all')))
     const skillMatch = Boolean(skill && (user.skills || skillsByMember[user.id] || []).includes(skill))
     const experience = skill ? state.tasks.filter((other) => other.owner === user.id && other.id !== task.id &&
@@ -253,10 +273,10 @@ export function transferCandidates(state, task, date = taskDay(task)) {
     const fits = remaining > 0 && taskAllocations(state, task, user.id).every(entry =>
       workingDay(entry.date) && !isOnLeave(state, user.id, entry.date) &&
       entry.hours <= availableHours(state, user.id, entry.date) - hoursFor(state, user.id, entry.date, 'all') + 0.00001)
-    return { user, free, skill, skillMatch, experience, recentOverload, fits,
+    return { user, free, load, skill, skillMatch, experience, recentOverload, fits,
       preview: transferPreview(state, task, user.id, date) }
   }).sort((a, b) => Number(b.fits) - Number(a.fits) ||
-    Number(b.skillMatch) - Number(a.skillMatch) ||
+    Number(b.skillMatch) - Number(a.skillMatch) || a.load-b.load ||
     (Math.min(b.experience, 3) - b.recentOverload) - (Math.min(a.experience, 3) - a.recentOverload) ||
     a.recentOverload - b.recentOverload || b.free - a.free)
 }
@@ -266,9 +286,8 @@ export function dashboardStats(state, monday = startOfWeek(todayISO())) {
   const tasks = state.tasks.filter(task => task.status === 'approved')
   const hoursInWeek = task => taskAllocations(state, task).filter(entry => entry.date >= monday && entry.date <= sunday)
     .reduce((sum, entry) => sum + entry.hours, 0)
-  const plannedHours = tasks.reduce((sum, task) => sum + (task.source === 'plan' ? hoursInWeek(task) : 0), 0)
-  const hiddenHours = tasks.reduce((sum, task) => sum + (task.source === 'plan' ? 0 : hoursInWeek(task)), 0)
-  const totalHours = plannedHours + hiddenHours
+  const hiddenHours = tasks.filter(hiddenTask).reduce((sum,task)=>sum+hoursInWeek(task),0)
+  const totalHours = tasks.reduce((sum,task)=>sum+hoursInWeek(task),0)
   let overloadCaught = 0
   for (const iso of weekDates(monday)) {
     for (const user of state.users.filter((u) => u.role === 'member')) {
@@ -314,23 +333,22 @@ export function accuracyOf(state) {
 }
 
 // ---------- stale-progress alerts ----------
-export const STALE_DAYS = 5
+export const STALE_DAYS = 3
 export function lastLogFor(state, userId) {
   const logs = state.progressLogs.filter((l) => l.userId === userId)
-  if (!logs.length) return null
-  return logs.reduce((a, b) => (a.at > b.at ? a : b)).at
+  return (state.users.find(user=>user.id===userId)?.lastLoggedAt ?? logs.reduce((latest,log)=>log.at>latest?log.at:latest,'')) || null
 }
 
-export function staleDays(state, userId) {
+export function staleDays(state, userId, date=todayISO()) {
   const last = lastLogFor(state, userId)
   if (!last) return null
-  const days = Math.floor((new Date(todayISO()) - new Date(last.slice(0, 10))) / 86400000)
-  return days
+  const log = state.progressLogs.findLast(entry=>entry.userId===userId && entry.at===last)
+  return Math.max(0,Math.floor((Date.parse(date)-Date.parse(log?.date??last.slice(0,10)))/86400000))
 }
 
 export function isStale(state, userId) {
   const d = staleDays(state, userId)
-  return d !== null && d >= STALE_DAYS
+  return d !== null && d > STALE_DAYS
 }
 
 export function hasAnyLog(state, userId) {
@@ -347,8 +365,7 @@ export function workloadWeekBounds(state) {
 
 export function workloadBreakdown(state, userId, date, mode) {
   const totals = new Map()
-  for (const task of state.tasks) {
-    if (task.owner !== userId || task.status !== 'approved' || !taskInMode(task, mode) ) continue
+  for (const task of tasksFor(state,userId,mode)) {
     const source = { plan: 'plan', whatsapp: 'WhatsApp', email: 'email' }[task.source] || 'inbox'
     totals.set(source, (totals.get(source) || 0) + allocatedHours(state,task,date))
   }

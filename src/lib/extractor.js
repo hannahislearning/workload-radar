@@ -81,17 +81,19 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms))
 }
 
-export function approveFindings(state, user, results, timestamp) {
+export function approveFindings(state, user, results, timestamp, makeId=()=>crypto.randomUUID()) {
+  if (state.officeRules && (state.currentUserId!==user.id || state.users.find(entry=>entry.id===user.id)?.role!=='member')) return state
   const reviewed = new Set(state.uploads[user.id]?.messageIds || [])
   const fresh = results.filter(result => !reviewed.has(result.messageId))
   const kept = fresh.flatMap(result => result.finalTasks ?? result.tasks)
     .filter(item => !item.duplicate || item.keepDuplicate)
-  if (!fresh.length || kept.some(item => Object.keys(reviewErrors(item)).length)) return state
+  if (!fresh.length || kept.some(item => Object.keys(reviewErrors(item)).length ||
+    state.officeRules && (item.confidence==='low' || item.needsConfirmation) && !item.checked)) return state
   const tasks = [], meetings = []
   for (const item of kept) {
-    const details = { id: crypto.randomUUID(), name: item.name.trim(), hours: Number(item.hours), owner: user.id, source: item.source || 'chat' }
+    const details = { id: makeId(), name: item.name.trim(), hours: Number(item.hours), owner: user.id, source: item.source || 'chat' }
     if (item.isMeeting || item.duplicateOf?.kind === 'meeting') meetings.push({ ...details, date: item.deadline })
-    else tasks.push({ ...details, deadline: item.deadline, progress: 0, status: 'approved', confidence: item.confidence || 'low' })
+    else tasks.push({ ...details, ...(item.skill && { skill:item.skill,requiredSkill:item.skill }), ...(user.departmentId && { departmentId:user.departmentId }), deadline: item.deadline, progress: 0, status: 'approved', confidence: item.confidence || 'low' })
   }
   const previous = state.uploads[user.id]
   const extracted = new Map((previous?.extracted || []).map(entry => [entry.messageId, entry]))
@@ -102,7 +104,7 @@ export function approveFindings(state, user, results, timestamp) {
       messageIds: [...reviewed, ...fresh.filter(result => !result.error || result.finalTasks?.length).map(result => result.messageId)],
       extracted: [...extracted.values()],
     } },
-    history: [...state.history, { id: crypto.randomUUID(), when: timestamp, actor: user.name,
+    history: [...state.history, { id: makeId(), when: timestamp, actor: user.name,
       action: 'Approved extracted findings', detail: tasks.length + ' tasks and ' + meetings.length + ' meetings added' }],
   }
 }

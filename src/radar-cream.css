@@ -1,0 +1,745 @@
+/* Paint from the local Astryx theme, with Satoshi and softer cocoa text. */
+body:has(.network-app) {
+  --office-bg: #f0ead2;
+  --panel: #fbf8ee;
+  --panel-raised: #f5f0df;
+  --office-line: #d6c9b0;
+  --ink: #5b4940;
+  --sub: #725f54;
+  --mint: #625342;
+  --radar-control: #6c584c;
+  --radar-pale-green: #dde5b6;
+  --radar-olive: #adc178;
+  --radar-taupe: #a98467;
+  --radar-overload-ink: #9a3132;
+  --radar-overload-tint: #f9ded8;
+  --radar-limit-ink: #69431d;
+  --radar-limit-tint: #f6e8ce;
+  --radar-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--office-bg);
+}
+
+body:has(.network-app) .radar-atmosphere { background: var(--office-bg); }
+body:has(.network-app) .radar-atmosphere canvas { opacity: .36; }
+body:has(.network-app) .radar-atmosphere::after { background: none; }
+
+@scope (.network-app) {
+  :scope { font-family: Satoshi, 'DM Sans', system-ui, sans-serif; }
+  :scope :is(button, input, select, summary):focus-visible { outline-color: var(--sub); }
+
+  :scope :is(.workspace-links, .account-trigger, .account-menu, .network-drawer, .network-person-details,
+    .network-hours-dialog, .office-message, .watch-person, .office-timeline-item, .office-detail-tabs,
+    .task-board-columns .task-board-lane, .task-board-card, .task-board-card footer, .task-board-lane h2 span,
+    .dashboard-status-filter, .desk-pie b, .digest-roster button) {
+    color: var(--ink);
+    background: var(--panel);
+    border-color: var(--office-line);
+  }
+  :scope :is(.account-menu, .network-drawer, .network-person-details, .office-message, .watch-person, .office-timeline-item) {
+    box-shadow: 0 7px 18px var(--radar-shadow);
+  }
+  :scope :is(.office-logo, .character-avatar, .office-recommendation, .office-suggestion, .live-timer,
+    .account-trigger:hover, .account-trigger[aria-expanded=true], .account-menu button:hover, .account-menu button[aria-current=true],
+    .workspace-links button:hover, .dashboard-nav button[aria-pressed=true], .floor-modes button[aria-pressed=true],
+    .floor-calendar button[aria-pressed=true], .task-board-periods button[aria-pressed=true], .watch-person:hover,
+    .dashboard-status-filter[aria-pressed=true], .digest-roster button[aria-pressed=true]) {
+    color: var(--mint);
+    background: var(--radar-pale-green);
+    border-color: var(--office-line);
+  }
+  :scope :is(.workspace-links button[aria-current=page], .office-action, .office-day-details .btn, .office-detail-tabs button[aria-selected=true] span) {
+    color: var(--office-bg);
+    background: var(--radar-control);
+    border-color: var(--radar-control);
+  }
+  :scope :is(.office-action.secondary, .office-day-details .btn.ghost, .skill-tag, .task-board-skill, .task-board-due,
+    .office-day-details .drawer-task-list li, .office-day-details .drawer-picker, .office-day-details .drawer-summary,
+    .office-detail-tabs button:not([aria-selected=true]) span, .agent-review>div) {
+    color: var(--ink);
+    background: var(--panel-raised);
+    border-color: var(--office-line);
+  }
+  :scope :is(.office-finding input, .office-finding select, .office-department-filter select, .network-hours-dialog input,
+    .dashboard-date-filters select, .dashboard-task-filters select, .dashboard-task-filters input, .task-board-toolbar select,
+    .office-panel-content textarea, .office-message select, .office-message textarea) {
+    color: var(--ink);
+    background: var(--panel);
+    border-color: var(--office-line);
+  }
+  :scope :is(.office-message small, .desk-caption, .transfer-candidate-header span, .office-footer) { color: var(--sub); }
+  :scope :is(.office-overload-alert h3, .watch-person.over b, .office-field-error) { color: var(--radar-overload-ink); }
+  :scope :is(.office-day-details .drawer-summary.workload-over, .risk-flag) { color: var(--radar-overload-ink); background: var(--radar-overload-tint); }
+  :scope .office-day-details .drawer-summary.workload-full { color: var(--radar-limit-ink); background: var(--radar-limit-tint); }
+  :scope :is(.transfer-candidate-header .pill, .dashboard-insights b) { color: var(--mint); }
+  :scope .transfer-candidate-header .pill { background: var(--radar-pale-green); }
+  :scope .office-detail-tabs::before { background: var(--radar-taupe); }
+  :scope .office-logo i { background: var(--radar-olive); }
+  :scope .office-logo i:first-child { background: var(--sub); }
+
+  :scope .office-floor {
+    --floor-seam: color-mix(in srgb, var(--radar-taupe) 26%, transparent);
+    border-color: var(--radar-taupe);
+    background: var(--panel-raised);
+    box-shadow: inset 0 0 0 5px var(--panel), 0 9px 20px var(--radar-shadow);
+  }
+  :scope :is(.office-room, .office-shared .office-manager-room) {
+    border-color: var(--office-line);
+    background: repeating-linear-gradient(0deg, var(--floor-seam) 0 1px, transparent 1px 11px), var(--office-bg);
+  }
+  :scope .office-hall { border-color: var(--office-line); background: var(--radar-pale-green); }
+  :scope .office-meeting-room { border-color: var(--office-line); background: var(--panel-raised); }
+  :scope :is(.room-title span, .floor-windows i, .floor-plant) { background: var(--radar-olive); }
+  :scope :is(.floor-windows i, .floor-plant) { border-color: var(--radar-taupe); }
+  :scope :is(.room-title, .floor-plant) { color: var(--mint); }
+  :scope .office-floor .employee-name { color: var(--ink); }
+  :scope .floor-rug { background: repeating-linear-gradient(90deg, var(--radar-olive) 0 4px, transparent 4px 7px); }
+  :scope :is(.employee-desk, .manager-seat .employee-desk, .meeting-table) { background: var(--radar-taupe); border-color: var(--radar-control); }
+  :scope .employee-desk { box-shadow: 0 6px 0 var(--radar-control), 0 9px 12px var(--radar-shadow); }
+  :scope .office-station.zone-light { --tile-fill: var(--radar-pale-green); }
+  :scope .office-manager-room .manager-seat .character-avatar { background: none; }
+  :scope .employee-tooltip { background: var(--panel); color: var(--ink); border-color: var(--office-line); }
+  :scope .employee-tooltip :is(small, span, b) { color: var(--sub); }
+}
+
+/* Color-only overrides for the original Site graph. */
+.graph-page .network-graph {
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--radar-pale-green) 68%, transparent), transparent 66%),
+    radial-gradient(circle, var(--office-line) .7px, transparent 1px) 1px 1px / 22px 22px;
+}
+.graph-page .network-graph canvas { filter: brightness(.73) saturate(.86); }
+.graph-page .network-graph-focused { background-color: var(--panel-raised); }
+.graph-page :is(.network-department, .network-legend, .network-edge-label) {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--radar-taupe);
+}
+.graph-page .network-node {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 7px 17px var(--radar-shadow);
+}
+.graph-page .network-root {
+  background: var(--radar-pale-green);
+  border-color: var(--radar-control);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--radar-olive) 32%, transparent), 0 9px 22px var(--radar-shadow);
+}
+.graph-page .network-root .character-avatar { background: var(--panel); }
+.graph-page button.network-node:is(:hover, [aria-pressed=true]) {
+  background: var(--radar-pale-green);
+  color: var(--ink);
+  border-color: var(--radar-control);
+  box-shadow: 0 7px 18px var(--radar-shadow);
+}
+.graph-page .network-node small { color: var(--sub); }
+.graph-page .network-node .network-person-load { color: #345d43; }
+.graph-page .network-staff:is(.busy, .full) .network-person-load { color: var(--radar-limit-ink); }
+.graph-page .network-node .network-meeting { color: #524575; }
+.graph-page :is(.network-staff.over, .network-root.over, .network-focus-person.over) {
+  background: var(--radar-overload-tint);
+  border-color: var(--radar-overload-ink);
+  box-shadow: 0 7px 17px color-mix(in srgb, var(--radar-overload-ink) 14%, transparent);
+}
+.graph-page :is(.network-node.over .network-person-load, .network-focus-person.over small, .network-warning small, .network-task-node.at-risk small) { color: var(--radar-overload-ink); }
+.graph-page .network-node.over:hover { background: var(--radar-overload-tint); }
+.graph-page .network-count { background: var(--radar-pale-green); border-color: var(--radar-olive); color: var(--ink); }
+.graph-page .network-warning .network-count { background: var(--radar-overload-tint); border-color: var(--radar-overload-ink); color: var(--radar-overload-ink); }
+.graph-page :is(.network-handoff-status, .network-node .network-waiting) { background: var(--radar-limit-tint); border-color: var(--radar-taupe); color: var(--radar-limit-ink); }
+.graph-page .graph-attachment>span>span { background: var(--radar-pale-green); border-color: var(--radar-taupe); color: var(--ink); }
+
+/* Shared workspace surfaces and branch accents. */
+body:has(.network-app) {
+  --radar-branch-heat: #617449;
+  --radar-branch-inbox: #586e78;
+  --radar-branch-work: #946b39;
+  --radar-branch-handoff: #8b6056;
+  --radar-radius: .8rem;
+  --radar-shadow: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+.network-app .office-top {border-bottom-color:var(--office-line);}
+.network-app .workspace-links {border-radius:var(--radar-radius);}
+.network-app .workspace-links button {border-radius:calc(var(--radar-radius) - .25rem);}
+.network-app .workspace-links button[aria-current=page] {font-weight:700;}
+.network-app :is(.office-message,.network-drawer,.network-person-details,.dashboard-insights>div,.dashboard-status,.dashboard-panel,.task-board-lane) {
+  border-radius:var(--radar-radius);
+  border-color:var(--office-line);
+}
+.network-app :is(.dashboard-insights>div,.office-message,.dashboard-status) {box-shadow:0 .25rem .75rem var(--radar-shadow);}
+.network-app .network-scene {width:100%;}
+.network-app :is(.network-drawer-header h2,.floor-header h1,.drawer-header h2) {letter-spacing:-.035em;}
+.network-app :is(.floor-header,.network-drawer-header,.dashboard-nav) {border-bottom-color:var(--office-line);}
+.network-app :is(.office-detail-tabs button,.dashboard-nav button,.task-board-periods button) {font-weight:600;}
+.network-app .office-department-filter select {margin-inline-start:.25rem;}
+.network-app .office-action.secondary {font-weight:600!important;}
+
+.graph-page .network-graph {
+  border-radius:var(--radar-radius);
+  box-shadow:inset 0 0 0 1px var(--office-line);
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--radar-pale-green) 55%,transparent),transparent 72%),
+    radial-gradient(circle,color-mix(in srgb,var(--office-line) 72%,transparent) .65px,transparent 1px) 1px 1px / 24px 24px,var(--panel-raised);
+}
+.graph-page .network-graph canvas {filter:none;}
+.graph-page .network-node {border-radius:var(--radar-radius);box-shadow:0 .2rem .6rem var(--radar-shadow);}
+.graph-page .network-node.network-owner {
+  min-width:10.5rem;
+  padding:1rem 1.125rem;
+  border-width:2px;
+  border-color:var(--radar-branch-heat);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--radar-olive) 31%,transparent),0 .5rem 1.2rem var(--radar-shadow);
+}
+.graph-page .network-node.network-owner.over {border-color:var(--radar-overload-ink);}
+.graph-page .network-owner>strong:first-of-type {font-size:1.375rem;line-height:1.15;}
+.graph-page .network-owner-load {
+  margin-top:.375rem;
+  padding:.2rem .55rem;
+  border-radius:.35rem;
+  background:var(--panel);
+  color:#345d43;
+  font-size:.9rem;
+  line-height:1.25;
+  letter-spacing:0;
+}
+.graph-page .network-owner-load:is([data-load=busy],[data-load=full]) {color:var(--radar-limit-ink);}
+.graph-page .network-owner-load[data-load=over] {color:var(--radar-overload-ink);background:var(--radar-overload-tint);}
+.graph-page .network-owner-load[data-load=leave] {color:var(--sub);}
+.graph-page :is(.network-heat,.network-team,.network-manager) {border-color:var(--radar-branch-heat);}
+.graph-page :is(.network-inbox,.network-channels) {border-color:var(--radar-branch-inbox);}
+.graph-page :is(.network-dashboard,.network-daily,.network-weekly,.network-task-node:not(.at-risk)) {border-color:var(--radar-branch-work);}
+.graph-page :is(.network-handoff,.network-cross-department) {border-color:var(--radar-branch-handoff);}
+.graph-page .network-warning {border-color:var(--radar-overload-ink);}
+.graph-page .network-key li[data-branch] i {width:1rem;height:0;border:0;border-top:2px solid var(--radar-branch-heat);border-radius:0;background:none;}
+.graph-page .network-key li[data-branch=inbox] i {border-top-color:var(--radar-branch-inbox);}
+.graph-page .network-key li[data-branch=work] i {border-top-color:var(--radar-branch-work);}
+.graph-page .network-key li[data-branch=handoff] i {border-top:2px dashed var(--radar-branch-handoff);}
+
+@container (max-width: 900px) {
+  .graph-page .network-node.network-owner {min-width:0;padding:.65rem .8rem;}
+  .graph-page .network-owner>strong:first-of-type {font-size:1.1rem;}
+  .graph-page .network-owner-load {font-size:.78rem;}
+}
+@media (max-width: 600px) {
+  .graph-page .network-graph .network-node.network-owner {display:grid;grid-template-columns:auto 1fr;padding:.65rem .8rem;}
+  .graph-page .network-graph .network-owner>.character-avatar {grid-column:1;grid-row:1 / span 4;}
+  .graph-page .network-graph .network-owner>:is(strong,small) {grid-column:2;justify-self:start;}
+  .graph-page .network-owner-load {margin-top:0;}
+  .graph-page .network-graph .network-node {min-width:0;}
+  .graph-page .network-graph .network-node strong {max-width:100%;overflow-wrap:anywhere;}
+}
+/* Soft branch halos share the connector colors. Red remains the overload cue. */
+.graph-page :is(.network-heat,.network-team,.network-staff,.network-agent,.network-focus-person) {
+  --network-branch-accent: var(--radar-branch-heat);
+}
+.graph-page :is(.network-inbox,.network-channels) {
+  --network-branch-accent: var(--radar-branch-inbox);
+}
+.graph-page :is(.network-dashboard,.network-daily,.network-weekly,.network-task-node) {
+  --network-branch-accent: var(--radar-branch-work);
+}
+.graph-page :is(.network-handoff,.network-cross-department) {
+  --network-branch-accent: var(--radar-branch-handoff);
+}
+.graph-page .network-graph .network-node:not(.network-owner) {
+  --network-shadow-color: var(--network-branch-accent, transparent);
+  --network-shadow-strength: 44%;
+  box-shadow:
+    0 .12rem .65rem .18rem color-mix(in srgb, var(--network-shadow-color) var(--network-shadow-strength), transparent),
+    0 .35rem 1.35rem .22rem color-mix(in srgb, var(--network-shadow-color) 23%, transparent);
+}
+
+.graph-page .network-graph .network-node:not(.network-owner):is(:hover,:focus-visible,[aria-pressed=true]) {
+  --network-shadow-strength: 54%;
+}
+
+@media (min-width: 601px) {
+  @container (max-width: 1080px) {
+    .graph-page .network-employee:not(.network-graph-focused) .network-task-node {
+      width: min(24%, 16rem);
+    }
+  }
+}
+
+/* Shared task and report typography. */
+.network-feature:has(> :is(.dashboard-layout,.employee-task-board,.employee-digest,.network-reports)),
+.network-app .employee-digest {
+  --dashboard-body: 1rem;
+  --dashboard-detail: .875rem;
+  --dashboard-heading: 1.125rem;
+  font-size: var(--dashboard-body);
+  line-height: 1.4;
+}
+
+.network-app .network-scene-dashboard { margin-block-start: .65rem; }
+.network-scene-dashboard .scene-nav { margin-block-end: .5rem; }
+.network-scene-dashboard .floor-header { margin-block-end: .6rem; }
+.network-scene-dashboard .floor-header h1 { font-size: clamp(1.65rem,3vw,2.125rem); }
+.network-app :is(.manager-dashboard,.dashboard-notes,.desk-metrics) { gap: .85rem; }
+.network-app :is(.dashboard-date-filters,.dashboard-task-filters) { margin-block-end: .45rem; }
+
+.network-feature:has(> :is(.dashboard-layout,.employee-task-board,.employee-digest,.network-reports)) .floor-header p,
+.network-feature:has(> :is(.dashboard-layout,.employee-task-board,.employee-digest,.network-reports)) .floor-modes button,
+.network-app :is(.dashboard-date-filters,.dashboard-task-filters,.task-board-toolbar) :is(label,button,select,input),
+.network-app :is(.dashboard-nav button,.desk-task-rows li,.desk-metric-row,.digest-roster button,.digest-sections,.weekly-department-report label,.weekly-department-report textarea,.task-board-card h3),
+.network-app :is(.dashboard-notes,.weekly-department-report,.employee-digest,.employee-task-board) .office-action {
+  font-size: var(--dashboard-body);
+}
+
+.network-app :is(.dashboard-date-filters,.dashboard-task-filters) :is(input,select),
+.network-app .task-board-toolbar select {
+  max-width: 100%;
+  min-width: 0;
+  padding: .32rem .6rem;
+  background: var(--panel);
+}
+
+.network-app .dashboard-task-filters label,
+.network-app .dashboard-task-filters input { min-width: 0; }
+.network-app .dashboard-task-filters input { width: min(15rem,100%); }
+.network-app .dashboard-nav button { padding: .35rem .7rem; }
+.network-app .manager-dashboard .dashboard-panel {
+  padding: .75rem .875rem;
+}
+
+.network-app :is(.dashboard-panel h2,.dashboard-panel h3,.dashboard-notes .side-heading h2,.employee-digest h3,.weekly-department-report h3,.task-board-lane h2) {
+  font-size: var(--dashboard-heading);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.network-app .dashboard-notes .office-message h3 { font-size: var(--dashboard-body); }
+.network-app :is(.dashboard-notes,.weekly-department-report,.employee-digest,.employee-task-board) .office-action {
+  font-size: var(--dashboard-detail) !important;
+  line-height: 1.35;
+}
+
+.network-app :is(.dashboard-notes,.employee-digest) :is(p,summary,.office-department-filter),
+.network-app :is(.desk-caption,.desk-task-rows span,.dashboard-status p,.digest-roster small,.task-board-card p,.task-board-empty,.task-board-skill,.task-board-due,.task-board-card footer,.desk-pies>div) {
+  font-size: var(--dashboard-detail);
+  line-height: 1.4;
+  color: var(--sub);
+}
+
+.network-app .dashboard-insights div {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .7rem;
+  font-size: var(--dashboard-detail);
+}
+.network-app :is(.dashboard-insights b,.dashboard-status-filter strong) {
+  font-size: clamp(1.4rem,2.3vw,1.75rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.network-app .dashboard-status-filter {
+  --dashboard-accent: var(--radar-control);
+  --dashboard-tint: var(--panel-raised);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .5rem;
+  padding: .45rem .65rem;
+  font-size: var(--dashboard-detail) !important;
+  line-height: 1.25;
+  box-shadow: inset 0 .2rem var(--dashboard-accent);
+}
+.network-app .dashboard-status-filter.status-tone-1 {
+  --dashboard-accent: var(--radar-branch-work);
+  --dashboard-tint: var(--radar-limit-tint);
+}
+.network-app .dashboard-status-filter.status-tone-2 {
+  --dashboard-accent: var(--radar-overload-ink);
+  --dashboard-tint: var(--radar-overload-tint);
+}
+.network-app .dashboard-status-filter.status-tone-3 {
+  --dashboard-accent: var(--radar-branch-heat);
+  --dashboard-tint: var(--radar-pale-green);
+}
+.network-app .dashboard-status-filter strong { color: var(--dashboard-accent); }
+.network-app .dashboard-status-filter[aria-pressed=true] {
+  color: var(--ink);
+  background: var(--dashboard-tint);
+  border-color: var(--dashboard-accent);
+}
+
+.network-app .desk-task-rows {
+  max-height: clamp(7rem,calc(100dvh - 43rem),10rem);
+  margin-block-start: .45rem;
+  scrollbar-color: var(--radar-taupe) var(--panel-raised);
+}
+.network-app .desk-task-rows li { gap: .2rem .65rem; padding: .28rem 0; }
+.network-app .desk-task-rows strong { overflow-wrap: anywhere; }
+.network-app .desk-metric-row {
+  grid-template-columns: minmax(0,1fr) minmax(0,auto);
+  gap: .15rem .55rem;
+  margin-block: .2rem .3rem;
+  line-height: 1.25;
+}
+.network-app .desk-metric-row span { font-size: var(--dashboard-detail); color: var(--sub); text-align: end; line-height: inherit; }
+.network-app .desk-metric-row strong,
+.network-app .desk-metric-row span { overflow-wrap: anywhere; }
+.network-app .desk-metric-row .progress-track {
+  height: .45rem;
+  background: var(--radar-pale-green);
+  border-radius: .4rem;
+}
+.network-app .desk-metric-row .progress-track i { background: var(--radar-branch-heat); border-radius: inherit; }
+.network-app .desk-metric-row .progress-track b { top: -.1rem; width: .15rem; height: .65rem; background: var(--radar-control); }
+.network-app .desk-pies { gap: .7rem; }
+.network-app .desk-pie {
+  width: 3.75rem;
+  background: conic-gradient(var(--radar-branch-work) var(--slice),var(--radar-pale-green) var(--slice));
+}
+.network-app .desk-pie b { width: 2.8rem; color: var(--ink); font-size: var(--dashboard-detail); }
+
+.network-app .dashboard-notes .watch-person {
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: .45rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--office-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--dashboard-detail);
+}
+.network-app .dashboard-notes .watch-person:hover { background: var(--panel-raised); }
+.network-app .dashboard-notes .watch-person .character-avatar { width: 1.85rem; height: 1.85rem; }
+.network-app .dashboard-notes .office-feed { gap: 0; }
+.network-app .dashboard-notes .watch-transfers { padding-block-start: .55rem; }
+.network-app .dashboard-notes .watch-person small {
+  font-size: var(--dashboard-detail);
+}
+.network-app .dashboard-notes .watch-person b { max-width: 11rem; text-align: end; }
+.network-app .dashboard-notes .watch-person.over {
+  background: color-mix(in srgb,var(--radar-overload-tint) 55%,var(--panel));
+}
+
+.network-app .digest-roster { gap: .5rem; }
+.network-app .digest-roster button { gap: .65rem; padding: .5rem .65rem; background: var(--panel-raised); font-weight: 700; }
+.network-app .digest-roster button small { font-weight: 500; }
+.network-app .digest-roster button.unsent {
+  opacity: 1;
+  color: var(--sub);
+  background: var(--panel);
+  border-style: dashed;
+}
+.network-app .digest-roster button.unsent .character-avatar { opacity: .68; }
+.network-app .digest-roster button[aria-pressed=true] { border-color: var(--radar-branch-heat); }
+.network-app .employee-digest>small { font-size: var(--dashboard-detail); }
+.network-app .digest-sections { gap: .45rem; }
+.network-app .manager-dashboard .digest-sections { max-block-size: clamp(12rem,calc(100dvh - 29rem),23rem); overflow-y: auto; }
+.network-app .digest-sections>div {
+  padding: .5rem .7rem;
+  background: var(--panel-raised);
+  border: 1px solid var(--office-line);
+  border-radius: .6rem;
+}
+.network-app .digest-sections dt { margin-bottom: .2rem; color: var(--ink); }
+.network-app .weekly-department-report textarea {
+  block-size: clamp(13rem,calc(100dvh - 27rem),22rem);
+  padding: .75rem;
+  color: var(--ink);
+  background: var(--panel-raised);
+  border-color: var(--radar-taupe);
+  line-height: 1.5;
+  caret-color: var(--ink);
+  scrollbar-color: var(--radar-taupe) var(--panel-raised);
+}
+.network-app .weekly-department-report .office-actions { margin-top: .5rem; }
+.network-app .weekly-department-report pre { overflow-wrap: anywhere; }
+.network-app .weekly-department-report .desk-caption { font-size: var(--dashboard-detail); }
+
+.network-app .task-board-columns .task-board-lane { --lane-accent: var(--radar-taupe); }
+.network-app .task-board-columns .lane-progress { --lane-accent: var(--radar-branch-work); }
+.network-app .task-board-columns .lane-completed { --lane-accent: var(--radar-branch-heat); }
+.network-app .task-board-lane h2 span { font-size: var(--dashboard-detail); }
+.network-app .task-board-lane h2 { flex-wrap: wrap; }
+
+@media (min-width: 1000px) {
+  .network-app .dashboard-layout { grid-template-columns: minmax(0,3.2fr) minmax(15.5rem,1fr); gap: 1rem; }
+}
+@media (max-width: 999px) {
+  .network-app .dashboard-layout { grid-template-columns: 1fr; }
+  .network-app .dashboard-notes { grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); align-items: start; }
+}
+@media (max-width: 540px) {
+  .network-app .digest-roster { grid-template-columns: 1fr; }
+  .network-app .dashboard-task-filters label { flex-wrap: wrap; }
+  .network-feature:has(> :is(.dashboard-layout,.employee-task-board,.employee-digest,.network-reports))>.floor-header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+}
+
+/* Dashboard reports use the same surfaces, controls and type as the task views. */
+.network-app .employee-dashboard-nav { margin-block: .55rem .75rem; }
+.network-app .employee-dashboard-nav button { font-size: var(--dashboard-body); }
+.network-app .report-stack { display: grid; gap: .65rem; min-width: 0; }
+.network-app .employee-digest .dashboard-panel,
+.network-app .employee-digest.dashboard-panel {
+  margin: 0;
+  min-width: 0;
+  padding: .75rem .875rem;
+  border: 1px solid var(--office-line);
+  border-radius: var(--radar-radius);
+  background: var(--panel);
+}
+.network-app .report-heading,
+.network-app .report-employee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .45rem .8rem;
+}
+.network-app .report-employee { justify-content: flex-start; }
+.network-app :is(.report-heading,.report-subpanel,.report-fields) :is(h2,h3,h4,p) { margin-block: 0 .3rem; }
+.network-app .report-heading h2 { font-size: var(--dashboard-heading); }
+.network-app .report-heading p,
+.network-app .report-subpanel p,
+.network-app .report-rows p { color: var(--sub); }
+.network-app .report-columns,
+.network-app .report-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .65rem;
+}
+.network-app .report-field-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
+.network-app .report-subpanel {
+  min-width: 0;
+  padding: .65rem .75rem;
+  border-radius: .6rem;
+  background: var(--panel-raised);
+}
+.network-app .report-fields,
+.report-reply-dialog .report-fields { display: grid; gap: .65rem; }
+.network-app .report-fields legend {
+  padding: 0 .35rem;
+  color: var(--ink);
+  font-size: var(--dashboard-heading);
+  font-weight: 700;
+}
+.network-app .report-fields label,
+.report-reply-dialog label {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+  color: var(--sub);
+  font-size: var(--dashboard-detail,1rem);
+}
+.network-app .report-fields :is(input:not([type=checkbox]),select,textarea),
+.report-reply-dialog textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .42rem .55rem;
+  color: var(--ink);
+  background: var(--panel-raised);
+  border: 1px solid var(--office-line);
+  border-radius: .45rem;
+  font: inherit;
+  font-size: var(--dashboard-body,1rem);
+}
+.network-app .report-fields textarea,
+.report-reply-dialog textarea {
+  block-size: auto;
+  min-block-size: 4.5rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+.network-app .report-fields .report-checkbox {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+.network-app .report-fields input[type=checkbox] { accent-color: var(--radar-branch-heat); }
+.network-app .report-fields>.office-action { justify-self: start; }
+.network-app .report-short-field { width: min(12rem,100%); }
+.network-app .report-form-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(7rem,11rem);
+  gap: .55rem;
+  align-items: end;
+}
+.network-app .report-plan-row { grid-template-columns: auto minmax(0,1fr) minmax(7rem,11rem); }
+.network-app .report-three { grid-template-columns: minmax(0,1fr) repeat(2,minmax(0,1fr)); }
+.network-app .report-risk-row { grid-template-columns: repeat(3,minmax(0,1fr)) auto; }
+.network-app .report-action-row { grid-template-columns: auto minmax(0,1fr); }
+.network-app .report-plan-row .report-checkbox,
+.network-app .report-action-row .report-checkbox { min-height: 2.2rem; }
+.network-app .report-heading :is(h2,h3,.office-actions) { margin: 0; }
+.network-app .report-warning { color: var(--radar-overload-ink); font-weight: 700; }
+.network-app .report-preserve { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.network-app .report-rows { list-style: none; padding: 0; margin: 0; }
+.network-app .report-rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .35rem .7rem;
+  padding: .35rem 0;
+  border-bottom: 1px solid var(--office-line);
+}
+.network-app .report-rows li:last-child { border-bottom: 0; }
+.network-app .report-rows li>span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.network-app .report-rows li>span:last-child { flex-shrink: 0; color: var(--sub); }
+.network-app .report-rows li>button { flex-shrink: 0; }
+.network-app .digest-filters .office-action.secondary[aria-pressed=true] { background: var(--radar-pale-green); border-color: var(--radar-branch-heat); }
+.network-app .report-kpis { grid-template-columns: repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); }
+.network-app .report-kpis .report-alert b { color: var(--radar-overload-ink); }
+.network-app .report-kpis .report-risk b { color: var(--radar-branch-work); }
+.network-app .report-kpis > div { flex-direction: column; align-items: flex-start; gap: .2rem; padding: .8rem .85rem; }
+.network-app .attention-rows { border-top: 1px solid var(--office-line); }
+.network-app .attention-rows li { align-items: center; padding-block: .65rem; }
+.network-app .attention-rows p { color: var(--sub); margin: .1rem 0; font-size: var(--dashboard-detail); }
+.network-app .dashboard-table-wrap {
+  margin-block-start: .55rem;
+}
+.network-app .dashboard-task-table { width: 100%; border-collapse: collapse; font-size: var(--dashboard-detail); }
+.network-app .dashboard-task-table :is(th,td) { padding: .6rem .35rem; border-bottom: 1px solid var(--office-line); text-align: left; }
+.network-app .dashboard-task-table thead th { color: var(--sub); font-weight: 500; }
+.network-app .dashboard-task-table tbody th { font-weight: 600; }
+.network-app .dashboard-task-table tbody tr:last-child > * { border-bottom: 0; }
+.network-app .dashboard-task-table th:first-child { width: 30%; }
+.network-app .dashboard-task-table td { color: var(--sub); }
+.network-app .dashboard-task-table th { overflow-wrap: anywhere; }
+.network-app .hidden-workload-row .progress-track i { background: var(--radar-branch-work); }
+.network-app .dashboard-task-table progress {
+  appearance: none;
+  display: block;
+  width: clamp(2.75rem,8vw,9rem);
+  height: .45rem;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--radar-branch-heat);
+  background: var(--radar-pale-green);
+}
+.network-app .dashboard-task-table progress::-webkit-progress-bar { background: var(--radar-pale-green); border-radius: 1rem; }
+.network-app .dashboard-task-table progress::-webkit-progress-value { background: var(--radar-branch-heat); border-radius: 1rem; }
+.network-app .dashboard-task-table progress::-moz-progress-bar { background: var(--radar-branch-heat); border-radius: 1rem; }
+.network-drawer.report-reply-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(30rem,calc(100% - 2rem));
+  height: max-content;
+  padding: 1rem;
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--office-line);
+  font: 1rem/1.45 Satoshi, system-ui, sans-serif;
+}
+.report-reply-dialog .office-action {
+  color: var(--office-bg);
+  background: var(--radar-control);
+  border-color: var(--radar-control);
+}
+.report-reply-dialog .office-action.secondary { color: var(--ink); background: var(--panel-raised); border-color: var(--office-line); }
+.report-reply-dialog::backdrop { background: var(--radar-shadow); }
+
+.network-app .task-workspace-header { flex-wrap: wrap; }
+.network-app .task-workspace-controls,
+.network-app .status-table-toolbar,
+.network-app .digest-plan-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+}
+.network-app .status-table-toolbar { justify-content: space-between; }
+.network-app .status-table-toolbar :is(.office-actions,.dashboard-task-filters),
+.network-app .task-workspace-controls .dashboard-date-filters,
+.network-app .digest-plan-actions p { margin: 0; }
+.network-app .dashboard-task-filters input { width: min(12rem,100%); }
+.network-app .manager-dashboard-nav { margin-block: .75rem; flex-wrap: wrap; }
+.network-app .manager-dashboard-nav b,
+.network-app .report-status-pill {
+  display: inline-block;
+  border-radius: 1rem;
+  padding: .12rem .55rem;
+  background: var(--radar-limit-tint);
+  color: var(--ink);
+  font-size: .875rem;
+  white-space: nowrap;
+}
+.network-app .manager-dashboard-nav b,
+.network-app .report-status-pill[data-status=Overdue] { background: var(--radar-overload-tint); color: var(--radar-overload-ink); }
+.network-app .report-status-pill[data-status=Done] { background: var(--radar-pale-green); }
+.network-app .report-status-pill[data-status="Not submitted"] { background: var(--panel-raised); border: 1px solid var(--office-line); }
+.network-app .report-subpanel .digest-period,
+.network-app .report-subpanel .desk-caption { font-size: .875rem; }
+.network-app .digest-person-card { gap: .65rem; }
+.network-app .digest-readout {
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.network-app .digest-readout > .report-subpanel {
+  padding: 1rem;
+  border: 1px solid var(--office-line);
+  box-shadow: none;
+}
+.network-app .digest-readout > .report-subpanel:not(.digest-blockers) {
+  min-block-size: 7.5rem;
+  background: var(--radar-pale-green);
+  border-color: color-mix(in srgb, var(--radar-olive) 50%, var(--office-line));
+}
+.network-app .digest-readout > .report-subpanel:nth-child(2) {
+  background: color-mix(in srgb, var(--radar-pale-green) 72%, var(--panel));
+}
+.network-app .digest-readout .report-status-pill[data-status=Done] {
+  background: color-mix(in srgb, var(--radar-olive) 56%, var(--panel));
+}
+.network-app .digest-schedule { padding: .85rem; }
+.network-app :is(.digest-readout,.digest-schedule) .digest-period { text-transform: uppercase; letter-spacing: .035em; }
+.network-app .digest-schedule .report-rows li { font-variant-numeric: tabular-nums; }
+.network-app .digest-readout .digest-period.report-warning { color: var(--radar-overload-ink); }
+.network-app .digest-readout .digest-blockers { grid-column: 1 / -1; }
+.network-app .report-subpanel .report-rows li { border: 0; }
+.network-app .digest-editor { gap: 1rem; }
+.network-app .digest-editor-section { border: 0; padding: 0; margin: 0; min-width: 0; }
+.network-app .digest-editor-section legend { padding: 0; margin-block-end: .45rem; }
+.network-app .digest-progress-row,
+.network-app .weekly-workload-row,
+.network-app .weekly-hidden-row {
+  display: grid;
+  gap: .45rem;
+  align-items: center;
+}
+.network-app .digest-progress-row { grid-template-columns: auto minmax(0,1fr) minmax(3.25rem,5.5rem) auto; }
+.network-app .digest-progress-row input[type=checkbox] { justify-self: start; }
+.network-app .report-fields .report-short-field { display: flex; align-items: center; gap: .5rem; width: auto; }
+.network-app .report-short-field input { max-width: 5.5rem; }
+.network-app .report-field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.network-app .weekly-department-report fieldset { min-inline-size: 0; margin: 0; }
+.network-app .weekly-department-report legend { float: left; width: 100%; padding: 0; }
+.network-app .weekly-workload-row { grid-template-columns: minmax(5rem,7rem) repeat(2,minmax(3.2rem,5.5rem) auto); justify-content: start; }
+.network-app .weekly-hidden-row { grid-template-columns: minmax(3.25rem,5.5rem) auto minmax(0,1fr); }
+.network-app .report-risk-row { grid-template-columns: minmax(0,23fr) minmax(0,12fr) minmax(0,60fr) auto; align-items: center; }
+.network-app .report-action-row { align-items: center; }
+.network-app .weekly-department-report .report-footer { margin: 0; }
+.network-app .desk-metric-row { margin-block: .6rem; }
+@media (min-width: 1050px) {
+  .network-app .weekly-details-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .network-app .weekly-headline-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .network-app .weekly-progress-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
+  .network-app :is(.report-columns,.report-risk-row) { grid-template-columns: 1fr; }
+  .network-app .dashboard-task-table tr>:is(:nth-child(3),:nth-child(5),:nth-child(6)) { display: none; }
+}
+@media (max-width: 440px) {
+  .network-app .weekly-workload-row { grid-template-columns: repeat(2,minmax(3rem,5.5rem) auto); }
+  .network-app .weekly-workload-row > span:first-child { grid-column: 1/-1; }
+  .network-app .digest-progress-row:has(.report-status-pill) { grid-template-columns: minmax(0,1fr) 3.5rem auto; }
+  .network-app .digest-progress-row > .report-status-pill { grid-column: 1/-1; justify-self: start; }
+  .network-app .digest-progress-row:has(input[type=checkbox]) { grid-template-columns: auto minmax(0,1fr) 3.5rem auto; }
+}

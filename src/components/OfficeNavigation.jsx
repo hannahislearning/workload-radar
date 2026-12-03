@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CharacterAvatar } from './OfficeFloor.jsx'
 
-export function AccountSwitcher({ users, current, onChange }) {
+const roleName = { member:'Employee', manager:'Manager', head:'Head of department' }
+
+export function AccountSwitcher({ users, current, onChange, children }) {
   const [open, setOpen] = useState(false)
   const trigger = useRef(null)
 
@@ -18,16 +20,17 @@ export function AccountSwitcher({ users, current, onChange }) {
     <button type="button" className="account-trigger" ref={trigger} aria-label={'Switch account, ' + current.name}
       aria-expanded={open} aria-controls="demo-accounts" onClick={() => setOpen(value => !value)}>
       <CharacterAvatar userId={current.id}/>
-      <span><strong>{current.name}</strong><small>{current.role}</small></span>
+      <span><strong>{current.name}</strong><small>{roleName[current.role]}</small></span>
       <i className="account-chevron" aria-hidden="true"/>
     </button>
     {open && <div id="demo-accounts" className="account-menu" role="group" aria-label="Demo accounts">
       {users.map(user => <button type="button" key={user.id} aria-current={user.id === current.id ? 'true' : undefined}
         onClick={() => { onChange(user.id); close() }}>
         <CharacterAvatar userId={user.id}/>
-        <span><strong>{user.name}</strong><small>{user.role}</small></span>
+        <span><strong>{user.name}</strong><small>{roleName[user.role]}</small></span>
         {user.id === current.id && <span className="account-check" aria-hidden="true">✓</span>}
       </button>)}
+      {children && <div className="account-demo-actions" onClick={close}>{children}</div>}
     </div>}
   </div>
 }
